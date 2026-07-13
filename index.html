@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>경산 빵지순례 지도 - 빵돌이·빵순이 필수 코스</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        terracotta: {
+                            DEFAULT: '#E85A35',
+                            light: '#FAEDE9',
+                            dark: '#C84321',
+                        },
+                        cream: {
+                            DEFAULT: '#FAF7F0',
+                            light: '#FCFAF5',
+                            dark: '#F0E6D2',
+                        },
+                        forest: {
+                            DEFAULT: '#1E3F20',
+                            light: '#2D5C30',
+                            dark: '#112513',
+                        },
+                        coal: '#2D2420'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FAF7F0;
+            color: #2D2420;
+        }
+        .title-font {
+            font-family: 'Do Hyeon', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F0E6D2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E85A35;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C84321;
+        }
+        /* Pulse Animation */
+        @keyframes custom-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .marker-pulse {
+            animation: custom-pulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+<script>
+    // Audio synthesizer for interactive feedback (Bubble / Pop sounds)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playClickSound(frequency = 400, type = 'sine', duration = 0.1) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(frequency * 1.5, audioCtx.currentTime + duration);
+        
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // Custom Toast Alert instead of using alert()
+    function showToast(message, type = 'success') {
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) return;
+        const toast = document.createElement('div');
+        toast.className = `flex items-center gap-3 px-6 py-4 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-10 opacity-0 max-w-sm w-full border ${
+            type === 'success' 
+            ? 'bg-forest text-white border-forest-light' 
+            : 'bg-terracotta text-white border-terracotta-dark'
+        }`;
+        
+        const icon = type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation';
+        toast.innerHTML = `
+            <i class="fa-solid ${icon} text-xl text-yellow-300"></i>
+            <span class="font-semibold text-sm leading-snug">${message}</span>
+        `;
+        
+        toastContainer.appendChild(toast);
+        playClickSound(520, 'sine', 0.15);
+        
+        setTimeout(() => {
+            toast.classList.remove('translate-y-10', 'opacity-0');
+        }, 10);
+        
+        setTimeout(() => {
+            toast.classList.add('translate-y-[-10px]', 'opacity-0');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 3000);
+    }
+</script>
+
+<!-- Global Toast Container -->
+<div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+<header class="sticky top-0 z-40 bg-cream-light/95 backdrop-blur border-b border-cream-dark transition-all duration-300 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+        <a href="#" class="flex items-center gap-2" onclick="playClickSound(300)">
+            <span class="text-2xl">🥐</span>
+            <span class="title-font text-2xl tracking-wider text-terracotta">경산 빵지순례</span>
+        </a>
+        <nav class="hidden md:flex gap-6 items-center text-sm font-bold text-coal">
+            <a href="#empathy" class="hover:text-terracotta transition-colors">공감 토크</a>
+            <a href="#strengths" class="hover:text-terracotta transition-colors">매력포인트</a>
+            <a href="#map-section" class="hover:text-terracotta transition-colors">빵집 지도</a>
+            <a href="#quiz-section" class="hover:text-terracotta transition-colors">빵 취향 테스트</a>
+            <a href="#community-section" class="hover:text-terracotta transition-colors text-terracotta flex items-center gap-1">
+                <span class="animate-pulse">✨</span> 빵쟁이 광장
+            </a>
+        </nav>
+        <a href="#map-section" onclick="playClickSound(440)" class="bg-terracotta hover:bg-terracotta-dark text-white px-4 py-2 rounded-full text-xs md:text-sm font-bold shadow-lg shadow-terracotta/20 hover:shadow-terracotta/40 transition-all flex items-center gap-1.5">
+            <i class="fa-solid fa-map-location-dot"></i> 지도 바로가기
+        </a>
+    </div>
+</header>
+
+<section class="relative min-h-[90vh] flex items-center justify-center bg-gradient-to-b from-cream-light via-cream to-cream-dark/30 py-16 px-4 overflow-hidden">
+    <!-- Decors -->
+    <div class="absolute top-10 left-10 text-6xl opacity-20 pointer-events-none animate-bounce">🥐</div>
+    <div class="absolute bottom-20 right-10 text-6xl opacity-20 pointer-events-none animate-pulse">🥯</div>
+    <div class="absolute top-1/3 right-1/4 text-5xl opacity-10 pointer-events-none">🥨</div>
+    
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10 w-full">
+        <!-- Text Hero Content -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 bg-terracotta-light border border-terracotta/20 text-terracotta font-bold text-xs md:text-sm px-4 py-1.5 rounded-full shadow-inner">
+                <span class="animate-ping w-2 h-2 rounded-full bg-terracotta"></span>
+                경산 빵돌이·빵순이 필수 가이드
+            </div>
+            
+            <h1 class="title-font text-4xl sm:text-5xl lg:text-6xl text-coal leading-[1.2] tracking-wide">
+                빵돌이·빵순이 주목! <br>
+                대형 뷰 카페부터 <br>
+                <span class="text-terracotta underline decoration-wavy decoration-orange-300 underline-offset-8">숨은 구움과자</span>까지
+            </h1>
+            
+            <p class="text-base sm:text-lg text-coal/80 font-medium leading-relaxed max-w-xl mx-auto lg:mx-0">
+                대구·경북 빵쟁이들의 심장을 뛰게 만들 최고의 빵지순례 코스. <br>
+                취향 저격 라인업, 최고의 가성비, 그리고 끝내주는 대형 풍경 맛집까지 단번에 해결해 드릴게요!
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4">
+                <a href="#map-section" onclick="playClickSound(500)" class="bg-terracotta hover:bg-terracotta-dark text-white px-8 py-4 rounded-2xl text-lg font-bold shadow-xl shadow-terracotta/30 hover:scale-[1.03] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-map-location-dot"></i> 순례 지도 확인하기
+                </a>
+                <a href="#quiz-section" onclick="playClickSound(350)" class="bg-forest hover:bg-forest-dark text-white px-8 py-4 rounded-2xl text-lg font-bold shadow-xl shadow-forest/30 hover:scale-[1.03] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cookie-bite"></i> 내 빵 MBTI 테스트
+                </a>
+            </div>
+        </div>
+        
+        <!-- Interactive Visual Hero Image / Cards -->
+        <div class="lg:col-span-5 relative flex justify-center">
+            <div class="relative w-80 h-96 sm:w-96 sm:h-[450px]">
+                <!-- Main Bakery Card -->
+                <div class="absolute inset-0 bg-white rounded-3xl shadow-2xl p-4 border border-cream-dark overflow-hidden transform rotate-2 hover:rotate-0 transition-transform duration-500 group">
+                    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=800" 
+                         alt="Delicious Bread Collection" 
+                         class="w-full h-3/5 object-cover rounded-2xl shadow-inner group-hover:scale-105 transition-transform duration-500"
+                         onerror="this.src='https://placehold.co/600x400/E85A35/FFF?text=Fresh+Breads'">
+                    <div class="mt-4 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold">🥐 대표 메뉴</span>
+                            <span class="text-xs text-gray-500">천연발효 & 초코바게트</span>
+                        </div>
+                        <h3 class="title-font text-2xl text-coal">임당동 '쿠프(Coupe)'</h3>
+                        <p class="text-xs text-coal/70 line-clamp-2">한 입 무는 순간 바삭한 식감 속에 숨겨진 깊은 빵의 풍미를 느껴보세요!</p>
+                    </div>
+                </div>
+                
+                <!-- Overlay Small Badges / Micro Interactions -->
+                <div class="absolute -top-6 -left-6 bg-white border border-cream-dark p-3 rounded-2xl shadow-lg transform -rotate-12 flex items-center gap-2 hover:scale-110 transition-transform cursor-pointer" onclick="showToast('오늘 구운 빵 향기 가득! 🥯')">
+                    <span class="text-2xl">🔥</span>
+                    <span class="text-xs font-black text-coal">오늘 구움!</span>
+                </div>
+                
+                <div class="absolute bottom-6 -right-8 bg-forest text-white p-3.5 rounded-2xl shadow-lg transform rotate-6 flex items-center gap-2 hover:scale-110 transition-transform cursor-pointer" onclick="showToast('대형 뷰 카페로 가슴이 뻥! ⛰️')">
+                    <span class="text-xl">⛰️</span>
+                    <div>
+                        <p class="text-[10px] text-green-300 font-bold uppercase tracking-wider">인필름</p>
+                        <p class="text-xs font-bold leading-none">끝내주는 오션/마운틴 뷰</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="empathy" class="py-20 bg-cream px-4 relative">
+    <div class="max-w-4xl mx-auto text-center space-y-10">
+        <div class="space-y-4">
+            <span class="text-terracotta font-extrabold text-sm tracking-widest uppercase block">공감 200% 리얼 고민</span>
+            <h2 class="title-font text-3xl sm:text-4xl text-coal leading-snug">
+                "경산에 이쁜 카페랑 빵집은 넘쳐나는데...<br>
+                대체 어디로 가야 후회가 없을까? 🤔"
+            </h2>
+            <p class="text-coal/70 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+                검색창만 30분째 뒤적거리는 대구·경북 빵쟁이들의 한숨! <br>
+                SNS 감성에 속아 맛없는 밀가루에 눈물 흘렸던 여러분을 위해 엄선했습니다.
+            </p>
+        </div>
+
+        <!-- Chat Bubble Simulation -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-3xl mx-auto">
+            <!-- Bubble 1 -->
+            <div class="bg-white p-5 rounded-2xl shadow-md border border-cream-dark relative transform hover:-translate-y-1 transition-all">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-lg">🤦‍♂️</span>
+                    <span class="font-bold text-sm text-coal">직장인 빵지순례러 (28세)</span>
+                </div>
+                <p class="text-sm text-coal/80">"주말에 드라이브 삼아 갈 만한 초대형 카페 중에서, 진짜 '빵' 자체가 맛있는 집을 가고 싶어요. 분위기만 좋은 곳은 이제 지겨워요."</p>
+                <div class="absolute bottom-3 right-4 text-xs text-forest font-bold">#뷰_맛집_원해요</div>
+            </div>
+            
+            <!-- Bubble 2 -->
+            <div class="bg-white p-5 rounded-2xl shadow-md border border-cream-dark relative transform hover:-translate-y-1 transition-all">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-lg">👩‍🎓</span>
+                    <span class="font-bold text-sm text-coal">영남대 자취생 (21세)</span>
+                </div>
+                <p class="text-sm text-coal/80">"자취생 지갑 사정상 비싼 디저트는 큰 맘 먹고 사야 해요. 친구랑 잔뜩 먹어도 주머니 부담 없고 맛도 푸짐한 가성비 빵집은 어디 없나요?"</p>
+                <div class="absolute bottom-3 right-4 text-xs text-terracotta font-bold">#가성비가_우선</div>
+            </div>
+        </div>
+        
+        <div class="inline-block bg-forest text-cream-light font-bold px-6 py-3 rounded-full text-sm md:text-base shadow-lg animate-bounce">
+            💡 걱정마세요, 경산의 진짜 에이스 4곳을 완벽 정리해 드립니다!
+        </div>
+    </div>
+</section>
+
+<section id="strengths" class="py-20 bg-gradient-to-b from-cream to-cream-light px-4">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center space-y-4 mb-16">
+            <span class="text-forest font-black text-sm tracking-widest uppercase block">THE THREE REASONS</span>
+            <h2 class="title-font text-3xl sm:text-5xl text-coal">빵 투어로 가득 채울 3가지 매력 포인트</h2>
+            <p class="text-coal/70 max-w-lg mx-auto text-sm sm:text-base">어떤 취향을 지녔든 실패하지 않는 경산 빵 투어의 매력 지점을 알려드릴게요.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-3xl p-8 border border-cream-dark shadow-lg hover:shadow-2xl hover:border-terracotta/40 transition-all duration-300 group flex flex-col justify-between">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-terracotta-light flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        🥖
+                    </div>
+                    <span class="text-xs text-terracotta font-black tracking-wider uppercase">POINT 01</span>
+                    <h3 class="title-font text-2xl text-coal mt-2 mb-4">취향 격파! 다채로운 라인업</h3>
+                    <p class="text-coal/75 text-sm leading-relaxed">
+                        겉바속촉 한입 가득 채우는 풍미 가득 구움과자부터, 먹어도 속 편안한 천연발효 건강빵, 그리고 달달한 매력 폭발하는 초코바게트까지 없는 빵이 없는 라인업을 보장합니다.
+                    </p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-cream-dark flex items-center gap-2 text-xs text-coal/50">
+                    <span class="font-bold text-terracotta">쿠프 / 데일리레코드</span>에서 경험 가능!
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-3xl p-8 border border-cream-dark shadow-lg hover:shadow-2xl hover:border-terracotta/40 transition-all duration-300 group flex flex-col justify-between">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-yellow-100 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        🪙
+                    </div>
+                    <span class="text-xs text-amber-600 font-black tracking-wider uppercase">POINT 02</span>
+                    <h3 class="title-font text-2xl text-coal mt-2 mb-4">지갑은 가볍게, 양손은 무겁게!</h3>
+                    <p class="text-coal/75 text-sm leading-relaxed">
+                        대학가 물가 그대로 꽉 들어차 넘치는 속재료를 자랑하는 소문난 가성비 맛집 대공개. 몇 개만 골라도 지갑 얇아지는 걱정 없이 고소한 행복을 양손 가득 들고 가세요.
+                    </p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-cream-dark flex items-center gap-2 text-xs text-coal/50">
+                    <span class="font-bold text-amber-600">그리다빵</span>에서 경험 가능!
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-3xl p-8 border border-cream-dark shadow-lg hover:shadow-2xl hover:border-forest/40 transition-all duration-300 group flex flex-col justify-between">
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-green-100 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                        ⛰️
+                    </div>
+                    <span class="text-xs text-forest font-black tracking-wider uppercase">POINT 03</span>
+                    <h3 class="title-font text-2xl text-coal mt-2 mb-4">시각과 미각의 황홀경 대형 뷰</h3>
+                    <p class="text-coal/75 text-sm leading-relaxed">
+                        감탄을 유발하는 시원하고 트렌디한 공간 디자인과 파노라마처럼 펼쳐지는 탁 트인 자연경관. 바삭한 페이스트리와 시원한 에이드를 동시에 들이켜며 주말 여유를 완성하세요.
+                    </p>
+                </div>
+                <div class="mt-6 pt-6 border-t border-cream-dark flex items-center gap-2 text-xs text-coal/50">
+                    <span class="font-bold text-forest">인필름</span>에서 경험 가능!
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="map-section" class="py-20 bg-cream-light px-4 relative">
+    <div class="max-w-6xl mx-auto space-y-12">
+        <div class="text-center space-y-4">
+            <span class="bg-forest/10 text-forest font-extrabold text-xs px-4 py-1.5 rounded-full inline-block">MAP & PILGRIMAGE</span>
+            <h2 class="title-font text-3xl sm:text-5xl text-coal">한눈에 보는 경산 빵지순례 지도</h2>
+            <p class="text-coal/70 text-sm sm:text-base max-w-lg mx-auto">
+                아이콘을 클릭하면 해당하는 빵집의 숨은 매력과 추천 시그니처 메뉴, 평점을 바로 확인할 수 있습니다!
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Map Visualization Box -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-3xl border border-cream-dark shadow-xl space-y-6">
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-sm text-coal/70 flex items-center gap-1">
+                        <i class="fa-solid fa-compass animate-spin text-terracotta"></i> 경산 주요 거점 구역
+                    </span>
+                    <span class="text-xs text-gray-500 font-medium">지도를 클릭하여 빵집 전환</span>
+                </div>
+                
+                <!-- Stylized SVG Map of Gyeongsan -->
+                <div class="relative w-full h-[320px] bg-amber-50/50 rounded-2xl overflow-hidden border border-cream-dark flex items-center justify-center">
+                    <svg class="absolute inset-0 w-full h-full opacity-40 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10,80 Q50,40 100,90 T200,60 T300,100 T400,50" fill="none" stroke="#E0D5BE" stroke-width="3" stroke-dasharray="8 4"/>
+                        <path d="M30,280 Q100,240 180,270 T350,220" fill="none" stroke="#2D5C30" stroke-width="2" opacity="0.3"/>
+                        <circle cx="250" cy="180" r="100" fill="#E85A35" opacity="0.03" />
+                        <rect x="20" y="20" width="380" height="280" rx="15" fill="none" stroke="#E6DEC9" stroke-width="2"/>
+                    </svg>
+
+                    <span class="absolute top-1/2 left-[15%] text-[10px] text-coal/40 font-bold tracking-widest pointer-events-none">영남대역 인근</span>
+                    <span class="absolute top-[25%] left-[45%] text-[10px] text-coal/40 font-bold tracking-widest pointer-events-none">임당동 지구</span>
+                    <span class="absolute bottom-[20%] right-[10%] text-[10px] text-coal/40 font-bold tracking-widest pointer-events-none">대형 뷰 핫플지대</span>
+
+                    <!-- Map Pin Markers -->
+                    <button id="marker-coupe" onclick="focusBakery('coupe')" class="absolute top-[28%] left-[40%] transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 focus:outline-none group z-10">
+                        <div class="relative flex flex-col items-center">
+                            <span class="absolute -top-7 bg-white text-xs text-coal font-black py-0.5 px-2 rounded-md shadow-md border border-cream-dark opacity-0 group-hover:opacity-100 transition-opacity">쿠프</span>
+                            <div class="w-10 h-10 rounded-full bg-terracotta border-4 border-white shadow-lg flex items-center justify-center text-lg marker-pulse transform group-hover:scale-125 transition-transform">
+                                🥖
+                            </div>
+                            <div class="w-2 h-2 bg-terracotta rotate-45 -mt-1 shadow-md"></div>
+                        </div>
+                    </button>
+
+                    <button id="marker-daily" onclick="focusBakery('daily')" class="absolute top-[48%] left-[62%] transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 focus:outline-none group z-10">
+                        <div class="relative flex flex-col items-center">
+                            <span class="absolute -top-7 bg-white text-xs text-coal font-black py-0.5 px-2 rounded-md shadow-md border border-cream-dark opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">데일리레코드</span>
+                            <div class="w-10 h-10 rounded-full bg-amber-500 border-4 border-white shadow-lg flex items-center justify-center text-lg marker-pulse transform group-hover:scale-125 transition-transform">
+                                🍪
+                            </div>
+                            <div class="w-2 h-2 bg-amber-500 rotate-45 -mt-1 shadow-md"></div>
+                        </div>
+                    </button>
+
+                    <button id="marker-grida" onclick="focusBakery('grida')" class="absolute top-[65%] left-[30%] transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 focus:outline-none group z-10">
+                        <div class="relative flex flex-col items-center">
+                            <span class="absolute -top-7 bg-white text-xs text-coal font-black py-0.5 px-2 rounded-md shadow-md border border-cream-dark opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">그리다빵</span>
+                            <div class="w-10 h-10 rounded-full bg-yellow-400 border-4 border-white shadow-lg flex items-center justify-center text-lg marker-pulse transform group-hover:scale-125 transition-transform">
+                                🍞
+                            </div>
+                            <div class="w-2 h-2 bg-yellow-400 rotate-45 -mt-1 shadow-md"></div>
+                        </div>
+                    </button>
+
+                    <button id="marker-infilm" onclick="focusBakery('infilm')" class="absolute top-[52%] right-[15%] transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 focus:outline-none group z-10">
+                        <div class="relative flex flex-col items-center">
+                            <span class="absolute -top-7 bg-white text-xs text-coal font-black py-0.5 px-2 rounded-md shadow-md border border-cream-dark opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">인필름</span>
+                            <div class="w-10 h-10 rounded-full bg-forest border-4 border-white shadow-lg flex items-center justify-center text-lg marker-pulse transform group-hover:scale-125 transition-transform">
+                                ⛰️
+                            </div>
+                            <div class="w-2 h-2 bg-forest rotate-45 -mt-1 shadow-md"></div>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="text-xs text-coal/60 bg-cream-light p-3.5 rounded-xl border border-cream-dark leading-relaxed">
+                    <strong class="text-terracotta"><i class="fa-solid fa-circle-info"></i> TIP :</strong> 지도의 동선을 따라 영남대 인근에서 시작해 서서히 대형 뷰 핫플 지대로 드라이브를 즐기시면 아주 만족스러운 반나절 드라이브 빵지순례 코스가 완성됩니다!
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Bakery 1: Coupe -->
+                <div id="card-coupe" class="bakery-card bg-white rounded-3xl p-6 border-2 border-transparent shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 md:grid-cols-12 gap-6 relative">
+                    <div class="md:col-span-5 rounded-2xl overflow-hidden h-40 md:h-full relative">
+                        <img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&q=80&w=600" 
+                             alt="Coupe Bakery Bread" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x400/E85A35/FFF?text=Coupe'">
+                        <span class="absolute top-3 left-3 bg-terracotta text-white font-bold text-[10px] uppercase px-2.5 py-1 rounded-full">건강·천연발효</span>
+                    </div>
+                    <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="title-font text-2xl text-coal">임당동 '쿠프' (Coupe)</h3>
+                                <div class="flex items-center text-yellow-400 text-sm">
+                                    <i class="fa-solid fa-star"></i><span class="text-coal font-bold ml-1">4.9</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-coal/50 mt-1"><i class="fa-solid fa-location-dot"></i> 경상북도 경산시 임당동 인근 골목</p>
+                            <p class="text-sm text-coal/80 mt-3 leading-relaxed">
+                                골목 뒤편에 숨겨진 빵쟁이들의 성지. 고소하게 잘 구워진 천연 발효 식사빵과 입맛 돌게 하는 샌드위치가 독보적입니다.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-amber-50/50 p-2.5 rounded-xl border border-cream-dark">
+                            <p class="text-xs font-bold text-terracotta">👑 시그니처 대표빵</p>
+                            <p class="text-xs text-coal font-semibold mt-0.5">잠봉뵈르 샌드위치 & 달콤쌉싸름한 초코바게트</p>
+                        </div>
+
+                        <div class="flex gap-2 text-xs">
+                            <button onclick="copyAddress('경상북도 경산시 임당동 쿠프')" class="flex-1 bg-cream border border-cream-dark text-coal font-bold py-2 rounded-xl hover:bg-cream-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-copy"></i> 주소 복사
+                            </button>
+                            <button onclick="openReviewModal('coupe')" class="flex-1 bg-forest text-white font-bold py-2 rounded-xl hover:bg-forest-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen-nib"></i> 리뷰 작성
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bakery 2: Daily Record -->
+                <div id="card-daily" class="bakery-card bg-white rounded-3xl p-6 border-2 border-transparent shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 md:grid-cols-12 gap-6 relative">
+                    <div class="md:col-span-5 rounded-2xl overflow-hidden h-40 md:h-full relative">
+                        <img src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=600" 
+                             alt="Daily Record Cookies" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x400/F59E0B/FFF?text=Daily+Record'">
+                        <span class="absolute top-3 left-3 bg-amber-500 text-white font-bold text-[10px] uppercase px-2.5 py-1 rounded-full">구움과자·디저트</span>
+                    </div>
+                    <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="title-font text-2xl text-coal">데일리레코드</h3>
+                                <div class="flex items-center text-yellow-400 text-sm">
+                                    <i class="fa-solid fa-star"></i><span class="text-coal font-bold ml-1">4.8</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-coal/50 mt-1"><i class="fa-solid fa-location-dot"></i> 경상북도 경산시 대학가 인근</p>
+                            <p class="text-sm text-coal/80 mt-3 leading-relaxed">
+                                매일 아침 구워져 나오는 아기자기한 수제 구움과자의 정석. 버터 가득한 향기가 거리 구석구석을 채워 지친 마음까지 치유해 줍니다.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-amber-50/50 p-2.5 rounded-xl border border-cream-dark">
+                            <p class="text-xs font-bold text-amber-600">👑 시그니처 대표빵</p>
+                            <p class="text-xs text-coal font-semibold mt-0.5">겉바속촉 수제 마들렌 & 쫀득 휘낭시에</p>
+                        </div>
+
+                        <div class="flex gap-2 text-xs">
+                            <button onclick="copyAddress('경상북도 경산시 데일리레코드')" class="flex-1 bg-cream border border-cream-dark text-coal font-bold py-2 rounded-xl hover:bg-cream-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-copy"></i> 주소 복사
+                            </button>
+                            <button onclick="openReviewModal('daily')" class="flex-1 bg-forest text-white font-bold py-2 rounded-xl hover:bg-forest-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen-nib"></i> 리뷰 작성
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bakery 3: Grida Bread -->
+                <div id="card-grida" class="bakery-card bg-white rounded-3xl p-6 border-2 border-transparent shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 md:grid-cols-12 gap-6 relative">
+                    <div class="md:col-span-5 rounded-2xl overflow-hidden h-40 md:h-full relative">
+                        <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=600" 
+                             alt="Grida Bread" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x400/FACC15/FFF?text=Grida+Bread'">
+                        <span class="absolute top-3 left-3 bg-yellow-500 text-white font-bold text-[10px] uppercase px-2.5 py-1 rounded-full">가성비·대학가</span>
+                    </div>
+                    <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="title-font text-2xl text-coal">그리다빵</h3>
+                                <div class="flex items-center text-yellow-400 text-sm">
+                                    <i class="fa-solid fa-star"></i><span class="text-coal font-bold ml-1">4.7</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-coal/50 mt-1"><i class="fa-solid fa-location-dot"></i> 경상북도 경산시 대동 영남대 앞 대학로</p>
+                            <p class="text-sm text-coal/80 mt-3 leading-relaxed">
+                                대학가를 완벽하게 접수한 압도적 물가방어선! 넘쳐흐르는 크림과 묵직한 크기의 다양한 시그니처 빵들로 양손을 잔뜩 채워보세요.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-amber-50/50 p-2.5 rounded-xl border border-cream-dark">
+                            <p class="text-xs font-bold text-yellow-600">👑 시그니처 대표빵</p>
+                            <p class="text-xs text-coal font-semibold mt-0.5">버터풍미 소스 가득 마늘바게트 & 생과일 타르트</p>
+                        </div>
+
+                        <div class="flex gap-2 text-xs">
+                            <button onclick="copyAddress('경상북도 경산시 대동 그리다빵')" class="flex-1 bg-cream border border-cream-dark text-coal font-bold py-2 rounded-xl hover:bg-cream-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-copy"></i> 주소 복사
+                            </button>
+                            <button onclick="openReviewModal('grida')" class="flex-1 bg-forest text-white font-bold py-2 rounded-xl hover:bg-forest-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen-nib"></i> 리뷰 작성
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bakery 4: Infilm -->
+                <div id="card-infilm" class="bakery-card bg-white rounded-3xl p-6 border-2 border-transparent shadow-md hover:shadow-xl transition-all duration-300 grid grid-cols-1 md:grid-cols-12 gap-6 relative">
+                    <div class="md:col-span-5 rounded-2xl overflow-hidden h-40 md:h-full relative">
+                        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=600" 
+                             alt="Infilm Cafe View" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x400/1E3F20/FFF?text=Infilm'">
+                        <span class="absolute top-3 left-3 bg-forest text-white font-bold text-[10px] uppercase px-2.5 py-1 rounded-full">대형 뷰·에이드</span>
+                    </div>
+                    <div class="md:col-span-7 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="title-font text-2xl text-coal">인필름 (Infilm)</h3>
+                                <div class="flex items-center text-yellow-400 text-sm">
+                                    <i class="fa-solid fa-star"></i><span class="text-coal font-bold ml-1">4.9</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-coal/50 mt-1"><i class="fa-solid fa-location-dot"></i> 경상북도 경산시 외곽 드라이브 코스</p>
+                            <p class="text-sm text-coal/80 mt-3 leading-relaxed">
+                                탁 트인 전경과 눈이 정화되는 파노라마 풍경 맛집. 감각적인 인테리어와 시원한 시그니처 에이드를 페이스트리와 곁들이며 힐링의 정수를 느낄 수 있습니다.
+                            </p>
+                        </div>
+                        
+                        <div class="bg-amber-50/50 p-2.5 rounded-xl border border-cream-dark">
+                            <p class="text-xs font-bold text-forest">👑 시그니처 대표빵</p>
+                            <p class="text-xs text-coal font-semibold mt-0.5">바삭한 겹겹의 페이스트리 & 시그니처 청귤/오미자 에이드</p>
+                        </div>
+
+                        <div class="flex gap-2 text-xs">
+                            <button onclick="copyAddress('경상북도 경산시 인필름')" class="flex-1 bg-cream border border-cream-dark text-coal font-bold py-2 rounded-xl hover:bg-cream-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-copy"></i> 주소 복사
+                            </button>
+                            <button onclick="openReviewModal('infilm')" class="flex-1 bg-forest text-white font-bold py-2 rounded-xl hover:bg-forest-dark transition-colors flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen-nib"></i> 리뷰 작성
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="quiz-section" class="py-20 bg-forest text-cream-light px-4 relative overflow-hidden">
+    <div class="absolute -top-12 -right-12 text-9xl opacity-10 pointer-events-none">🥨</div>
+    <div class="absolute -bottom-12 -left-12 text-9xl opacity-10 pointer-events-none">🍩</div>
+    
+    <div class="max-w-3xl mx-auto space-y-8 relative z-10">
+        <div class="text-center space-y-3">
+            <span class="text-amber-300 font-extrabold text-xs tracking-widest uppercase">BREAD FINDER QUIZ</span>
+            <h2 class="title-font text-3xl sm:text-5xl text-white">나에게 딱 맞는 경산 빵집 유형 테스트</h2>
+            <p class="text-cream-light/80 text-sm">3초 간단 질문으로 지금 당장 끌리는 운명의 빵지순례 장소를 매칭해 드릴게요!</p>
+        </div>
+
+        <!-- Quiz Container Box -->
+        <div class="bg-forest-light border border-white/10 p-8 rounded-3xl shadow-2xl relative">
+            <div id="quiz-intro" class="space-y-6 text-center py-6">
+                <p class="text-lg font-bold">"자 당신은 지금 주말 아침, <br>솔솔 불어오는 바람을 맞으며 어떤 빵집에 가고 싶으신가요?"</p>
+                <button onclick="startQuiz()" class="bg-terracotta hover:bg-terracotta-dark text-white font-bold px-10 py-4 rounded-2xl text-lg shadow-xl hover:scale-105 transition-all">
+                    테스트 시작하기 🚀
+                </button>
+            </div>
+
+            <!-- Quiz Questions Frame -->
+            <div id="quiz-question-box" class="hidden space-y-6">
+                <div class="w-full bg-forest/40 rounded-full h-2">
+                    <div id="quiz-progress" class="bg-terracotta h-2 rounded-full transition-all duration-300" style="width: 33%"></div>
+                </div>
+                
+                <h3 id="quiz-question-text" class="text-xl font-bold text-white text-center min-h-[56px] flex items-center justify-center">질문 내용</h3>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <button id="choice-a" onclick="handleChoice('A')" class="bg-forest hover:bg-forest-dark border border-white/20 hover:border-white/50 text-left p-5 rounded-2xl text-sm font-semibold transition-all">선택지 A</button>
+                    <button id="choice-b" onclick="handleChoice('B')" class="bg-forest hover:bg-forest-dark border border-white/20 hover:border-white/50 text-left p-5 rounded-2xl text-sm font-semibold transition-all">선택지 B</button>
+                </div>
+            </div>
+
+            <!-- Quiz Result Frame -->
+            <div id="quiz-result-box" class="hidden text-center space-y-6 py-6">
+                <span class="text-xs bg-terracotta text-white font-extrabold px-3 py-1 rounded-full uppercase">나의 빵 맛집 운명</span>
+                <h3 id="result-title" class="title-font text-3xl text-white">결과 타이틀</h3>
+                <p id="result-desc" class="text-sm text-cream-light/80 max-w-md mx-auto leading-relaxed">결과에 대한 매칭 스토리</p>
+                
+                <div class="bg-white/5 border border-white/15 p-4 rounded-2xl max-w-md mx-auto flex items-center gap-4">
+                    <div id="result-emoji" class="text-4xl">🥯</div>
+                    <div class="text-left">
+                        <p class="text-xs text-amber-300 font-bold">강력 추천 빵집!</p>
+                        <h4 id="result-bakery-name" class="font-bold text-lg text-white">빵집명</h4>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 justify-center">
+                    <button onclick="restartQuiz()" class="bg-forest hover:bg-forest-dark border border-white/30 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition-all">
+                        다시 테스트하기 <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <a href="#map-section" id="result-go-btn" onclick="playClickSound(550)" class="bg-terracotta hover:bg-terracotta-dark text-white font-bold px-6 py-2.5 rounded-xl text-xs transition-all flex items-center gap-1">
+                        위치 보기 <i class="fa-solid fa-location-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="community-section" class="py-20 bg-cream border-t border-cream-dark px-4 relative">
+    <div class="max-w-6xl mx-auto space-y-12">
+        <div class="text-center space-y-4">
+            <span class="bg-terracotta-light text-terracotta font-extrabold text-xs px-4 py-1.5 rounded-full inline-block">BREAD TALK BOARD</span>
+            <h2 class="title-font text-3xl sm:text-5xl text-coal">🥨 빵쟁이 광장 (빵집 제보 & 수다방)</h2>
+            <p class="text-coal/70 text-sm sm:text-base max-w-xl mx-auto">
+                내가 즐겨 찾는 경산의 최애 빵집이 리스트에 없나요? <br>
+                추가 빵지순례 장소를 제보하거나 실시간으로 다른 빵쟁이들과 댓글로 수다를 떨어보세요!
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Write Suggestion/Comment Column -->
+            <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-cream-dark shadow-xl space-y-6">
+                <h3 class="title-font text-2xl text-coal flex items-center gap-2">
+                    <span class="text-terracotta">✍️</span> 실시간 이야기 올리기
+                </h3>
+                
+                <!-- Tab Selector -->
+                <div class="flex bg-cream-light p-1 rounded-2xl border border-cream-dark">
+                    <button onclick="setCommunityTab('suggest')" id="tab-suggest" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all bg-terracotta text-white shadow-sm">
+                        🚨 숨은 맛집 제보
+                    </button>
+                    <button onclick="setCommunityTab('chat')" id="tab-chat" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all text-coal/70 hover:text-coal">
+                        💬 빵덕후 잡담
+                    </button>
+                </div>
+
+                <form id="community-form" onsubmit="handleCommunitySubmit(event)" class="space-y-4">
+                    <!-- Dynamic input based on Tab -->
+                    <div>
+                        <label class="block text-xs font-bold text-coal/70 mb-1">닉네임</label>
+                        <input type="text" id="comm-nickname" required placeholder="예: 경산단팥빵맨" class="w-full bg-cream-light border border-cream-dark p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta">
+                    </div>
+
+                    <div id="field-bakery-name">
+                        <label class="block text-xs font-bold text-coal/70 mb-1">제보할 빵집 이름</label>
+                        <input type="text" id="comm-bakery-name" placeholder="예: 사동 우즈 베이커리" class="w-full bg-cream-light border border-cream-dark p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta">
+                    </div>
+
+                    <div id="field-bakery-location">
+                        <label class="block text-xs font-bold text-coal/70 mb-1">위치/주소 (대략적인 위치)</label>
+                        <input type="text" id="comm-bakery-location" placeholder="예: 경산 사동 우체국 근처" class="w-full bg-cream-light border border-cream-dark p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta">
+                    </div>
+
+                    <div>
+                        <label id="comm-content-label" class="block text-xs font-bold text-coal/70 mb-1">추천하는 이유 / 시그니처 빵</label>
+                        <textarea id="comm-content" required rows="4" placeholder="여기 밤식빵이 진짜 미쳤습니다. 겉은 바삭하고 안에는 통밤이 정말 빈틈없이 꽉 들어차있어요! 꼭 지도에 추가해주세요!" class="w-full bg-cream-light border border-cream-dark p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-terracotta hover:bg-terracotta-dark text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-terracotta/20 hover:scale-[1.01] transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> 광장에 글 등록하기
+                    </button>
+                </form>
+            </div>
+
+            <!-- Community Feed Column -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="flex justify-between items-center bg-white px-6 py-4 rounded-2xl border border-cream-dark shadow-sm">
+                    <span class="font-bold text-sm text-coal/80 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-forest"></i> 
+                        경산 빵쟁이들의 최신 글 (<span id="community-count">0</span>개)
+                    </span>
+                    <button onclick="refreshCommunityData()" class="text-xs text-forest font-bold hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-arrows-rotate"></i> 실시간 새로고침
+                    </button>
+                </div>
+
+                <!-- Feed Container -->
+                <div id="community-feed" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                    <!-- Dynamic Community Cards go here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-24 bg-cream-light px-4 text-center relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(#E85A35_1px,transparent_1px)] [background-size:16px_16px] opacity-[0.07] pointer-events-none"></div>
+    <div class="max-w-4xl mx-auto space-y-8 relative z-10">
+        <h2 class="title-font text-3xl sm:text-5xl text-coal leading-snug">
+            이번 주말에는 고민 말고 <br>
+            <span class="text-terracotta">경산 빵지순례 지도</span>와 함께 떠나볼까요?
+        </h2>
+        <p class="text-coal/70 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            고민하면 이미 빵은 품절! 소중한 드라이브 동반자, 연인, 친구들과 함께 대형 뷰 감상하며 가성비 넘치는 빵들의 품격에 취해보세요.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto">
+            <button onclick="saveMapToDevice()" class="bg-terracotta hover:bg-terracotta-dark text-white font-bold px-8 py-4 rounded-2xl shadow-xl shadow-terracotta/20 hover:scale-[1.03] transition-all flex-1 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> 내 폰에 지도 저장하기
+            </button>
+            <button onclick="copyCurrentURL()" class="bg-forest hover:bg-forest-dark text-white font-bold px-8 py-4 rounded-2xl shadow-xl shadow-forest/20 hover:scale-[1.03] transition-all flex-1 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-share-nodes"></i> 친구에게 링크 공유
+            </button>
+        </div>
+
+        <div class="pt-6 flex justify-center gap-8 text-coal/40 text-sm font-semibold">
+            <span><i class="fa-solid fa-heart text-terracotta animate-pulse"></i> 빵순이 선호도 200%</span>
+            <span><i class="fa-solid fa-road"></i> 대구근교 주말 코스</span>
+            <span><i class="fa-solid fa-wallet"></i> 가성비 & 럭셔리 큐레이션</span>
+        </div>
+    </div>
+</section>
+
+<!-- Review Modal -->
+<div id="review-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cream-dark relative transform scale-95 opacity-0 transition-all duration-300">
+        <button onclick="closeReviewModal()" class="absolute top-4 right-4 text-gray-400 hover:text-coal text-xl">
+            <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+        <h3 class="title-font text-2xl text-coal mb-2"><i class="fa-solid fa-pen-nib text-terracotta"></i> 솔직 생생 리뷰 쓰기</h3>
+        <p class="text-xs text-gray-500 mb-6">내가 가보고 느낀 빵의 맛과 카페 감성을 경산 빵집러들과 실시간 공유해요!</p>
+        
+        <form id="review-form" onsubmit="submitReview(event)" class="space-y-4">
+            <input type="hidden" id="review-bakery-id">
+            
+            <div>
+                <label class="block text-xs font-bold text-coal/70 mb-1">방문자 닉네임</label>
+                <input type="text" id="review-nickname" required placeholder="예: 빵의요정" class="w-full bg-cream-light border border-cream-dark p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-coal/70 mb-1">별점 주기</label>
+                <div class="flex gap-2 text-2xl text-amber-400" id="star-rating-container">
+                    <button type="button" onclick="setRating(1)" class="star-btn"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" onclick="setRating(2)" class="star-btn"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" onclick="setRating(3)" class="star-btn"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" onclick="setRating(4)" class="star-btn"><i class="fa-regular fa-star"></i></button>
+                    <button type="button" onclick="setRating(5)" class="star-btn"><i class="fa-regular fa-star"></i></button>
+                </div>
+                <input type="hidden" id="review-rating" value="5">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-coal/70 mb-1">솔직한 맛평가/후기</label>
+                <textarea id="review-content" required rows="3" placeholder="예: 시그니처 바게트가 겉은 정말 바삭한데 안은 촉촉해요! 완전 인생 빵 등극입니다 ㅠㅠ" class="w-full bg-cream-light border border-cream-dark p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-terracotta hover:bg-terracotta-dark text-white font-bold py-3 rounded-xl text-sm shadow-lg transition-colors">
+                등록 후 실시간 공유하기 ✨
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-coal text-cream-light/60 py-12 px-4 border-t border-cream-dark/20 text-xs">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="space-y-2 text-center md:text-left">
+            <h4 class="title-font text-white text-lg tracking-wider">🥐 경산 빵지순례 가이드</h4>
+            <p>본 정보는 대구·경북 지역 빵덕후들을 위한 공익 큐레이션 사이트입니다.</p>
+            <p>© 2026 Gyeongsan Bread Pilgrimage Map. All rights reserved.</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="#" class="hover:text-white transition-colors">개인정보처리방침</a>
+            <span>|</span>
+            <a href="#" class="hover:text-white transition-colors">제휴 및 문의</a>
+        </div>
+    </div>
+</footer>
+
+<script type="module">
+    // Import modern Firebase modules for real-time collaboration
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Application and Firebase variables
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gyeongsan-bakery-map-dev';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    // Check if Firebase configs are provided by the client environment
+    const isFirebaseAvailable = typeof __firebase_config !== 'undefined';
+    
+    // Initial Mock Data to populate the board beautifully
+    const defaultCommunityPosts = [
+        {
+            id: 'mock-1',
+            type: 'suggest',
+            nickname: '하양읍빵도리',
+            bakeryName: '메종드콘 (하양)',
+            bakeryLocation: '경산시 하양읍 대경로 659',
+            content: '여기 진짜 소금빵이랑 유기농 빵 종류 대박 많아요! 하양 갈 때마다 가는데 대백마트 근처라 주차도 편하고 아침 일찍 가면 빵 냄새 진동합니다.',
+            likes: 12,
+            date: '2026. 7. 10.'
+        },
+        {
+            id: 'mock-2',
+            type: 'chat',
+            nickname: '초코쿠키요정',
+            bakeryName: '',
+            bakeryLocation: '',
+            content: '쿠프 초코바게트 드셔보신 분?? 겉은 빠작한데 속에 초콜릿이 묵직하게 고급진 맛이라 한 번 먹으면 계속 아른거려요 ㅠㅠ 다음 주말에 또 달려갑니다!!',
+            likes: 8,
+            date: '2026. 7. 12.'
+        },
+        {
+            id: 'mock-3',
+            type: 'suggest',
+            nickname: '사동대구시민',
+            bakeryName: '우즈 베이커리 (사동점)',
+            bakeryLocation: '경산시 사동 삼성현로',
+            content: '대형 베이커리 카페로 완전 추천이요! 야외 테라스도 있고 무엇보다 크로플이랑 깜빠뉴 종류가 무지 담백해서 가족끼리 가기 짱 좋습니다.',
+            likes: 15,
+            date: '2026. 7. 13.'
+        }
+    ];
+
+    // Initialize Connection
+    async function initFirebase() {
+        if (isFirebaseAvailable) {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Authentication (Priority to custom token, fallback to anonymous)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                console.log("Firebase initialized successfully as UID:", currentUser.uid);
+                listenToCommunityPosts();
+            } catch (e) {
+                console.error("Firebase connection error. Falling back to Local Storage mode.", e);
+                initLocalStorageMode();
+            }
+        } else {
+            console.log("No Firebase config detected. Running in Local Storage Mode.");
+            initLocalStorageMode();
+        }
+    }
+
+    // Local Storage Fallback Mode
+    function initLocalStorageMode() {
+        if (!localStorage.getItem('gyeongsan_community_posts')) {
+            localStorage.setItem('gyeongsan_community_posts', JSON.stringify(defaultCommunityPosts));
+        }
+        renderCommunityFeed(getLocalPosts());
+    }
+
+    function getLocalPosts() {
+        try {
+            return JSON.parse(localStorage.getItem('gyeongsan_community_posts') || '[]');
+        } catch {
+            return defaultCommunityPosts;
+        }
+    }
+
+    // Listen to real-time updates from Firestore (Rule 1 & Rule 2 compliant)
+    function listenToCommunityPosts() {
+        if (!db || !currentUser) return;
+
+        // Rule 1: Strict collection paths
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'community_posts');
+        
+        // Rule 2: Simple query (no orderBy / where on multiple fields in snapshot)
+        onSnapshot(colRef, (snapshot) => {
+            let posts = [];
+            snapshot.forEach((doc) => {
+                posts.push({ id: doc.id, ...doc.data() });
+            });
+            
+            // If the server collection is empty, write default mock posts first
+            if (posts.length === 0) {
+                defaultCommunityPosts.forEach(async (p) => {
+                    await addDoc(colRef, p);
+                });
+                return;
+            }
+
+            // Client-side sort by date descending
+            posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+            renderCommunityFeed(posts);
+        }, (error) => {
+            console.error("Firestore listening failed, fallback to Local:", error);
+            initLocalStorageMode();
+        });
+    }
+
+    // Submit community post
+    window.handleCommunitySubmit = async function(event) {
+        event.preventDefault();
+        playClickSound(580, 'sine', 0.15);
+
+        const nickname = document.getElementById('comm-nickname').value.trim();
+        const type = window.currentCommunityTab || 'suggest';
+        const bakeryName = type === 'suggest' ? document.getElementById('comm-bakery-name').value.trim() : '';
+        const bakeryLocation = type === 'suggest' ? document.getElementById('comm-bakery-location').value.trim() : '';
+        const content = document.getElementById('comm-content').value.trim();
+        const dateString = new Date().toLocaleDateString('ko-KR');
+
+        if (!nickname || !content) {
+            showToast("닉네임과 내용을 빠짐없이 입력해 주세요!", "error");
+            return;
+        }
+
+        const newPost = {
+            type,
+            nickname,
+            bakeryName,
+            bakeryLocation,
+            content,
+            likes: 0,
+            date: dateString
+        };
+
+        if (db && currentUser) {
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'community_posts');
+                await addDoc(colRef, newPost);
+                showToast("광장에 소중한 이야기가 실시간 등록되었습니다! 🥞");
+            } catch (err) {
+                console.error("Firestore add post failed:", err);
+                showToast("저장 중 오류 발생, 로컬에 임시 저장되었습니다.");
+                saveToLocal(newPost);
+            }
+        } else {
+            saveToLocal(newPost);
+            showToast("로컬 광장에 이야기가 성공적으로 게시되었습니다! 🥞");
+        }
+
+        // Reset inputs
+        document.getElementById('comm-bakery-name').value = '';
+        document.getElementById('comm-bakery-location').value = '';
+        document.getElementById('comm-content').value = '';
+    };
+
+    function saveToLocal(post) {
+        const current = getLocalPosts();
+        post.id = 'post-' + Date.now();
+        current.unshift(post);
+        localStorage.setItem('gyeongsan_community_posts', JSON.stringify(current));
+        renderCommunityFeed(current);
+    }
+
+    // Like Post interaction
+    window.likePost = async function(postId) {
+        playClickSound(640, 'triangle', 0.08);
+        if (db && currentUser) {
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'community_posts', postId);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const currentLikes = docSnap.data().likes || 0;
+                    await updateDoc(docRef, { likes: currentLikes + 1 });
+                    showToast("게시글에 공감 하트를 날렸습니다! ❤️");
+                }
+            } catch (e) {
+                console.error("Error liking firestore post:", e);
+                likeLocalPost(postId);
+            }
+        } else {
+            likeLocalPost(postId);
+        }
+    };
+
+    function likeLocalPost(postId) {
+        const posts = getLocalPosts();
+        const found = posts.find(p => p.id === postId);
+        if (found) {
+            found.likes = (found.likes || 0) + 1;
+            localStorage.setItem('gyeongsan_community_posts', JSON.stringify(posts));
+            renderCommunityFeed(posts);
+            showToast("게시글에 공감 하트를 날렸습니다! ❤️");
+        }
+    }
+
+    // Render the post lists dynamically
+    function renderCommunityFeed(posts) {
+        const feedContainer = document.getElementById('community-feed');
+        const countSpan = document.getElementById('community-count');
+        if (!feedContainer) return;
+
+        countSpan.innerText = posts.length;
+        feedContainer.innerHTML = '';
+
+        if (posts.length === 0) {
+            feedContainer.innerHTML = `
+                <div class="bg-white p-12 text-center rounded-3xl border border-cream-dark text-coal/50">
+                    <p class="text-4xl mb-3">🥐</p>
+                    <p class="font-bold text-sm">아직 등록된 제보가 없습니다.</p>
+                    <p class="text-xs mt-1">당신의 숨겨진 최애 경산 빵집을 1등으로 제보해 보세요!</p>
+                </div>
+            `;
+            return;
+        }
+
+        posts.forEach(post => {
+            const isSuggest = post.type === 'suggest';
+            const card = document.createElement('div');
+            card.className = `bg-white p-5 sm:p-6 rounded-2xl border transition-all hover:shadow-md duration-300 ${
+                isSuggest ? 'border-terracotta/20 hover:border-terracotta/40' : 'border-cream-dark hover:border-forest/40'
+            }`;
+
+            card.innerHTML = `
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-black px-2.5 py-1 rounded-full uppercase ${
+                            isSuggest ? 'bg-terracotta-light text-terracotta' : 'bg-green-100 text-forest'
+                        }">
+                            ${isSuggest ? '🚨 맛집 제보' : '💬 빵덕후 잡담'}
+                        </span>
+                        <span class="font-bold text-sm text-coal">${escapeHtml(post.nickname)}</span>
+                    </div>
+                    <span class="text-[11px] text-coal/40 font-semibold">${post.date || ''}</span>
+                </div>
+
+                ${isSuggest ? `
+                    <div class="bg-amber-50/50 p-3.5 rounded-xl border border-cream-dark mb-3">
+                        <h4 class="font-bold text-sm text-terracotta flex items-center gap-1">
+                            <i class="fa-solid fa-store"></i> ${escapeHtml(post.bakeryName)}
+                        </h4>
+                        <p class="text-xs text-coal/60 mt-1 flex items-center gap-1 leading-none">
+                            <i class="fa-solid fa-map-location"></i> ${escapeHtml(post.bakeryLocation)}
+                        </p>
+                    </div>
+                ` : ''}
+
+                <p class="text-sm text-coal/80 leading-relaxed whitespace-pre-line mb-4">${escapeHtml(post.content)}</p>
+
+                <div class="flex justify-between items-center pt-3 border-t border-cream-dark text-xs">
+                    <button onclick="likePost('${post.id}')" class="flex items-center gap-1 text-terracotta hover:scale-105 transition-all font-bold">
+                        <i class="fa-solid fa-heart animate-pulse"></i> 공감 <span class="bg-terracotta-light px-2 py-0.5 rounded-full ml-1">${post.likes || 0}</span>
+                    </button>
+                    <span class="text-coal/30 text-[10px]">경산 빵쟁이 커뮤니티</span>
+                </div>
+            `;
+            feedContainer.appendChild(card);
+        });
+    }
+
+    // Secure HTML rendering
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;')
+                  .replace(/'/g, '&#039;');
+    }
+
+    // Refresh interaction
+    window.refreshCommunityData = function() {
+        playClickSound(420, 'sine', 0.1);
+        if (db && currentUser) {
+            showToast("실시간 데이터를 갱신합니다.");
+            listenToCommunityPosts();
+        } else {
+            showToast("로컬 데이터를 갱신합니다.");
+            renderCommunityFeed(getLocalPosts());
+        }
+    };
+
+    // Initialize on window load
+    window.addEventListener('load', () => {
+        initFirebase();
+    });
+</script>
+
+<script>
+    // Tab selection switcher for Community Section
+    window.currentCommunityTab = 'suggest';
+    function setCommunityTab(tab) {
+        playClickSound(380, 'sine', 0.08);
+        window.currentCommunityTab = tab;
+        
+        const btnSuggest = document.getElementById('tab-suggest');
+        const btnChat = document.getElementById('tab-chat');
+        const fName = document.getElementById('field-bakery-name');
+        const fLoc = document.getElementById('field-bakery-location');
+        const labelContent = document.getElementById('comm-content-label');
+        const inputContent = document.getElementById('comm-content');
+
+        if (tab === 'suggest') {
+            btnSuggest.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all bg-terracotta text-white shadow-sm';
+            btnChat.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all text-coal/70 hover:text-coal';
+            
+            fName.classList.remove('hidden');
+            fLoc.classList.remove('hidden');
+            labelContent.innerText = '추천하는 이유 / 시그니처 빵';
+            inputContent.placeholder = '여기 밤식빵이 진짜 미쳤습니다. 겉은 바삭하고 안에는 통밤이 정말 빈틈없이 꽉 들어차있어요! 꼭 지도에 추가해주세요!';
+        } else {
+            btnChat.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all bg-forest text-white shadow-sm';
+            btnSuggest.className = 'flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all text-coal/70 hover:text-coal';
+            
+            fName.classList.add('hidden');
+            fLoc.classList.add('hidden');
+            labelContent.innerText = '수다 내용';
+            inputContent.placeholder = '경산에 이번에 새로 생긴 베이커리 가보신 분 있으신가요? 맛있는지 너무 궁금해요!';
+        }
+    }
+
+    // Highlight Card & Pin Connection
+    function focusBakery(bakeryId) {
+        playClickSound(480, 'triangle', 0.12);
+        
+        document.querySelectorAll('.bakery-card').forEach(card => {
+            card.classList.remove('border-terracotta', 'ring-4', 'ring-terracotta/20', 'scale-[1.01]', 'bg-amber-50/20');
+            card.classList.add('border-transparent');
+        });
+        
+        const markers = {
+            coupe: 'marker-coupe',
+            daily: 'marker-daily',
+            grida: 'marker-grida',
+            infilm: 'marker-infilm'
+        };
+        
+        Object.keys(markers).forEach(key => {
+            const el = document.getElementById(markers[key]);
+            if (el) {
+                el.classList.remove('scale-125', 'z-30');
+            }
+        });
+
+        const targetCard = document.getElementById(`card-${bakeryId}`);
+        const targetMarker = document.getElementById(markers[bakeryId]);
+        
+        if (targetCard) {
+            targetCard.classList.remove('border-transparent');
+            targetCard.classList.add('border-terracotta', 'ring-4', 'ring-terracotta/20', 'scale-[1.01]', 'bg-amber-50/20');
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        if (targetMarker) {
+            targetMarker.classList.add('scale-125', 'z-30');
+        }
+
+        showToast(`'${getBakeryKoreanName(bakeryId)}' 지점 세부정보에 포커스되었습니다!`);
+    }
+
+    function getBakeryKoreanName(id) {
+        switch(id) {
+            case 'coupe': return '쿠프';
+            case 'daily': return '데일리레코드';
+            case 'grida': return '그리다빵';
+            case 'infilm': return '인필름';
+            default: return '빵집';
+        }
+    }
+
+    function copyAddress(address) {
+        const el = document.createElement('textarea');
+        el.value = address;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        
+        showToast('주소가 클립보드에 복사되었습니다! 네이버/카카오 지도앱에 붙여넣으세요 🚗');
+    }
+
+    function copyCurrentURL() {
+        const url = window.location.href;
+        const el = document.createElement('textarea');
+        el.value = url;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        
+        showToast('빵지순례 링크 복사 완료! 친구에게 지금 바로 단톡방으로 공유하세요! 🥨');
+    }
+
+    function saveMapToDevice() {
+        showToast('경산 빵지순례 전용 모바일 최적화 PDF/이미지 저장을 시뮬레이션하였습니다! 📸');
+    }
+
+    const quizData = [
+        {
+            q: "주말 아침, 빵지순례를 떠날 때 당신이 가장 설레는 순간은?",
+            a: "달콤하고 화려한 비주얼의 구움과자, 마들렌을 눈으로 볼 때! ✨",
+            b: "드넓게 펼쳐진 마운틴뷰나 예쁜 카페 공간에서 따사로운 볕을 쬘 때! ⛰️"
+        },
+        {
+            q: "오늘 나와 지갑의 상태는 어떤 상태인가요?",
+            a: "맛을 위해서라면 지갑을 털어도 아쉽지 않은 미식가! 🎩",
+            b: "양손 가득 묵직하게 담아도 한 달 생활비에 타격 없는 초특급 갓가성비! 🪙"
+        },
+        {
+            q: "나를 가장 행복하게 만드는 한 입은?",
+            a: "천연발효 건강빵이나 수제 치즈가 가득 들어간 담백+풍미 한 입! 🥖",
+            b: "크림과 시그니처 소스가 폭발해 달콤함이 뇌에 퍼지는 달달함 한 입! 🍫"
+        }
+    ];
+
+    let currentQuestionIdx = 0;
+    let quizScore = { A: 0, B: 0 };
+
+    function startQuiz() {
+        playClickSound(400, 'sine', 0.15);
+        document.getElementById('quiz-intro').classList.add('hidden');
+        document.getElementById('quiz-question-box').classList.remove('hidden');
+        currentQuestionIdx = 0;
+        quizScore = { A: 0, B: 0 };
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const progressPercent = ((currentQuestionIdx + 1) / quizData.length) * 100;
+        document.getElementById('quiz-progress').style.width = `${progressPercent}%`;
+        
+        const qData = quizData[currentQuestionIdx];
+        document.getElementById('quiz-question-text').innerText = qData.q;
+        document.getElementById('choice-a').innerText = qData.a;
+        document.getElementById('choice-b').innerText = qData.b;
+    }
+
+    function handleChoice(choice) {
+        playClickSound(450, 'sine', 0.1);
+        quizScore[choice]++;
+        currentQuestionIdx++;
+
+        if (currentQuestionIdx < quizData.length) {
+            renderQuestion();
+        } else {
+            showQuizResult();
+        }
+    }
+
+    function showQuizResult() {
+        document.getElementById('quiz-question-box').classList.add('hidden');
+        document.getElementById('quiz-result-box').classList.remove('hidden');
+        playClickSound(600, 'triangle', 0.25);
+
+        let title = "";
+        let desc = "";
+        let bakery = "";
+        let emoji = "";
+        let targetId = "";
+
+        if (quizScore.A >= 2) {
+            title = "깊고 은은한 디저트와 식사빵을 사랑하는 '클래식 미식가'";
+            desc = "소박하지만 깊은 천연발효 빵이나 버터향이 물씬 머무는 장인의 맛에 진심이시군요! 그런 당신에겐 재료 본연의 가치를 보전하는 빵집들이 운명입니다.";
+            bakery = "임당동 '쿠프' & '데일리레코드'";
+            emoji = "🥖";
+            targetId = "coupe";
+        } else {
+            title = "시원시원한 감성과 풍요로운 한 입을 사랑하는 '인싸 드라이브족'";
+            desc = "푸른 하늘과 넓은 전경을 만끽하며 큼직하고 풍성한 소스 가득 가성비 빵을 먹을 때 가장 큰 보람을 느끼는군요! 주말 대구근교 드라이브 코스로 적극 추천합니다.";
+            bakery = "대형 뷰 '인필름' & 혜자 '그리다빵'";
+            emoji = "⛰️";
+            targetId = "infilm";
+        }
+
+        document.getElementById('result-title').innerText = title;
+        document.getElementById('result-desc').innerText = desc;
+        document.getElementById('result-emoji').innerText = emoji;
+        document.getElementById('result-bakery-name').innerText = bakery;
+        document.getElementById('result-go-btn').onclick = function() {
+            focusBakery(targetId);
+        }
+    }
+
+    function restartQuiz() {
+        playClickSound(300, 'sine', 0.1);
+        document.getElementById('quiz-result-box').classList.add('hidden');
+        document.getElementById('quiz-intro').classList.remove('hidden');
+    }
+
+    function openReviewModal(bakeryId) {
+        playClickSound(350, 'sine', 0.12);
+        document.getElementById('review-bakery-id').value = bakeryId;
+        
+        setRating(5);
+        
+        const modal = document.getElementById('review-modal');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.children[0].classList.remove('scale-95', 'opacity-0');
+            modal.children[0].classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    function closeReviewModal() {
+        playClickSound(250, 'sine', 0.08);
+        const modal = document.getElementById('review-modal');
+        modal.children[0].classList.remove('scale-100', 'opacity-100');
+        modal.children[0].classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    function setRating(ratingValue) {
+        playClickSound(300 + (ratingValue * 30), 'sine', 0.05);
+        document.getElementById('review-rating').value = ratingValue;
+        const starContainer = document.getElementById('star-rating-container');
+        const stars = starContainer.getElementsByTagName('button');
+        
+        for (let i = 0; i < stars.length; i++) {
+            if (i < ratingValue) {
+                stars[i].innerHTML = '<i class="fa-solid fa-star text-amber-400"></i>';
+            } else {
+                stars[i].innerHTML = '<i class="fa-regular fa-star text-gray-300"></i>';
+            }
+        }
+    }
+
+    function submitReview(event) {
+        event.preventDefault();
+        const bakeryId = document.getElementById('review-bakery-id').value;
+        const nickname = document.getElementById('review-nickname').value;
+        const rating = document.getElementById('review-rating').value;
+        const content = document.getElementById('review-content').value;
+        
+        const reviewKey = `reviews_${bakeryId}`;
+        const currentReviews = JSON.parse(localStorage.getItem(reviewKey) || '[]');
+        currentReviews.push({ nickname, rating, content, date: new Date().toLocaleDateString() });
+        localStorage.setItem(reviewKey, JSON.stringify(currentReviews));
+
+        closeReviewModal();
+        showToast(`'${nickname}'님의 따끈한 생생 후기가 성공적으로 공유 구역에 반영되었습니다! 📝`);
+        
+        document.getElementById('review-nickname').value = '';
+        document.getElementById('review-content').value = '';
+    }
+</script>
+</body>
+</html>
