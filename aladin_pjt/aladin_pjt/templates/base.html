@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>도서 추천 싸비스</title>
+</head>
+<body>
+  <nav>
+    | <a href="{% url "index" %}">홈</a> | <a href="{% url "libraries:recommend" %}">추천</a> | <a href="{% url "libraries:bestseller" %}">베스트</a> |
+  </nav>
+  {% block content %}
+  {% endblock content %}
+</body>
+</html>
